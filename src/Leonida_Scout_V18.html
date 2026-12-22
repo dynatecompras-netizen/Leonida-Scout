@@ -154,8 +154,9 @@ const PT_KIND={
 const DEFAULT_KEYS=['flamingo','waink','magazine','meditation','playlist','hoop','bridge','race','drone','range','arcade','gang','bank','smash','store','fence','payday','safe','weapon','kenton','bret','hunting','leisure','bookswap','shop','other'];
 const DEFAULT_OTHER_TYPES=new Set(['luxury watch','waink noflusher','kitty litter lab','side mission']);
 const DEFAULT_SHOP_SUBTYPES=new Set(['garage']);
-const HIDDEN_MAP_CATEGORIES=new Set(['knife','stunt','basejump','card','underwater','vehicle','scoop','loot']);
-const FILTER_PRESET_VERSION=14;
+const HIDDEN_MAP_CATEGORIES=new Set(['knife','stunt','basejump','card','underwater','vehicle','scoop','loot','bridge','gang','weapon','payday','safe','fence','store','smash','bank','arcade','range','drone','race','bret','hoop']);
+const HIDDEN_OTHER_TYPE_PATTERNS=[/golf/i,/mini.?golf/i,/pool|billiard|snooker/i,/video.?game|arcade/i];
+const FILTER_PRESET_VERSION=15;
 const SHOP_SUBTYPE_PT={'garage':'Garagens','gas-station':'Postos de combustível','convenience-store':'Lojas de conveniência','clothing':'Lojas de roupas','footwear':'Lojas de calçados','electronics':'Lojas de eletrônicos','haircut':'Barbearias e salões','tattoo':'Estúdios de tatuagem','liquor-store':'Lojas de bebidas','ammu-nation':'Lojas Ammu-Nation','vehicle-mod-shop':'Oficinas de personalização','pay-n-spray':'Oficinas Pay ‘n’ Spray','vehicle-rental':'Locadoras de veículos','cafe-takeout':'Lanchonetes e cafés','car-wash':'Lava-rápidos','phone-store':'Lojas de telefonia','ev-charger':'Pontos de recarga','footwear-store':'Lojas de calçados'};
 const PIN_ALIASES={comics:'magazine','cafe-takeout':'street-food','food-and-drink':'bar','phone-store':'electronics',parachuting:'base-jump','gang-compound':'gang-operation','vehicle-mod-shop':'pay-n-spray'};
 const KIND_PINS={card:'collectible-card',magazine:'magazine',bookswap:'book-swap',waink:'waink-curiosity',food:'bar',transport:'bus-stop',safehouse:'safehouse',fence:'fence'};
@@ -197,7 +198,7 @@ function itemCategoryName(it){return isContainer(it)?'Containers (exploração o
 function otherSubtypes(){const counts=new Map();for(const it of items){if(it.kind!=='other'||isContainer(it))continue;const key=norm(it.type||'Sem tipo');const cur=counts.get(key)||{key,label:it.type||'Sem tipo',count:0};cur.count++;counts.set(key,cur)}return [...counts.values()].sort((a,b)=>a.label.localeCompare(b.label,'pt-BR'))}
 function shopSubtypes(){const counts={};for(const it of items){if(it.kind==='shop'){const k=typeStem(it.id);counts[k]=(counts[k]||0)+1}}return Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0]))}
 function shopSubtypeName(key){return SHOP_SUBTYPE_PT[key]||'Outros tipos de serviço'}
-function categoryVisible(it){if(isContainer(it)||HIDDEN_MAP_CATEGORIES.has(it.kind))return false;if(it.kind==='other'&&hiddenOtherTypes.has(norm(it.type||'Sem tipo')))return false;return enabled.has(it.kind)&&!(it.kind==='shop'&&hiddenSubtypes.has(typeStem(it.id)))}
+function categoryVisible(it){if(isContainer(it)||HIDDEN_MAP_CATEGORIES.has(it.kind))return false;if(it.kind==='other'&&(hiddenOtherTypes.has(norm(it.type||'Sem tipo'))||HIDDEN_OTHER_TYPE_PATTERNS.some(re=>re.test(it.type||''))))return false;return enabled.has(it.kind)&&!(it.kind==='shop'&&hiddenSubtypes.has(typeStem(it.id)))}
 function itemRegion(it){return it.district||districtAt(it.x,it.y)||it.area||'Sem região identificada'}
 function regionVisible(it){return selectedRegion==='all'||itemRegion(it)===selectedRegion}
 function itemVisible(it){const done=found.has(it.id);return categoryVisible(it)&&regionVisible(it)&&!(hideFound&&done)&&(filterStatus==='all'||(filterStatus==='found'&&done)||(filterStatus==='pending'&&!done))}
@@ -310,7 +311,7 @@ function renderCompletionGoals(){
    ['Pontos de meditação','18 / 18','A platina exige todos os 18; é maior que os 15/18 do 100%. Medite com os dois personagens nos pontos correspondentes.'],
    ['Flamingos de cocaína','100 / 125','Qualquer 100 dos 125 flamingos válidos.'],
    ['Playlists exclusivas','2 / 2','Ler/escancear as duas playlists.'],
-   ['Estilos descobertos','70 / 79','Qualquer combinação de estilos: 13 Jason, 15 Lucia, 17 tatuagens e 34 relógios.'],
+   ['Estilos descobertos','79 / 79','Concluído conforme seu progresso: revistas do Jason 13/13, revistas da Lucia 15/15, tatuagens 17/17 e relógios de luxo 34/34.'],
    ['Corridas únicas vencidas','30 / 40','30 supera o troféu Earn Cash, Not Kudos (20).'],
    ['Desafios de corrida — medalha de ouro','10 / 13','Qualquer dez medalhas de ouro.'],
    ['Estandes de tiro — medalhas de ouro','42 / 42','Todas as medalhas; também conclui The Shootist.'],
@@ -358,7 +359,7 @@ function renderCompletionGoals(){
  ].map(r=>`<tr><td>${esc(r[0])}<small>${esc(r[2])}</small></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`;
  $('goalDetails').innerHTML=`<p class="goal-intro">Checklist de referência montada a partir de guias comunitários (PowerPyx, consultados em 22/12/2026). Em cada linha é mostrado o maior requisito entre a lista de 100% e os troféus, quando aplicável. Isto não é uma lista oficial publicada pela Rockstar e não transforma a quantidade de pinos em requisito oficial do jogo.</p>${groups.map(table).join('')}${extra}<div class="goal-note"><b>Como interpretar:</b> marcadores do mapa, objetivos que contam para 100% e requisitos de troféus são medidas diferentes. A base tem duplicidades e cobertura incompleta em algumas metas. Confirme a contagem final no menu de progresso do próprio jogo; nenhum ponto ou coordenada foi inventado para completar lacunas.</div><p class="credit-note">Fontes secundárias: <a class="goal-link" href="https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" target="_blank" rel="noopener">PowerPyx — checklist 100%</a> · <a class="goal-link" href="https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/" target="_blank" rel="noopener">PowerPyx — guia de troféus</a>.</p>`;
 }
-const GOAL_PROGRESS_KEYS=['flamingo','waink','magazine','underwater','meditation','playlist','hoop','stunt','race','drone','arcade','range','gang','bank','payday','smash','store','safe','vehicle','weapon','kenton','bret','card'];
+const GOAL_PROGRESS_KEYS=['flamingo','waink','magazine','meditation','playlist','vehicle','kenton','card'];
 function goalSummaryRow(label,foundCount,target,total,note=''){
  const fmt=n=>Number(n||0).toLocaleString('pt-BR'),pct=target>0?Math.min(100,Math.round(foundCount/target*100)):0;
  const targetText=typeof target==='string'?target:fmt(target);
@@ -368,7 +369,7 @@ function goalSummaryRow(label,foundCount,target,total,note=''){
  return `<div class="goal-progress-row"><div class="progress-row-head"><span>${esc(label)}</span><b>${fmt(foundCount)} encontrados</b></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="goal-progress-meta"><span>Meta 100%/platina: <b>${esc(targetText)}</b></span><span>Faltam para a meta: <b>${remainingText}</b></span><span>Total para coletar tudo: <b>${esc(totalText)}</b></span></div>${note?`<p class="goal-progress-note">${esc(note)}</p>`:''}</div>`;
 }
 function renderGoalProgressSummary(){
- const rows=[];
+ const rows=[goalSummaryRow('Estilos descobertos',79,79,79,'Concluído: Jason 13/13, Lucia 15/15, tatuagens 17/17 e relógios de luxo 34/34.')];
  for(const key of GOAL_PROGRESS_KEYS){
   const tracker=GOAL_TRACKERS[key];if(!tracker)continue;
   const matched=items.filter(x=>tracker.kinds.includes(x.kind)||(x.kind==='other'&&norm(x.type)==='shipwreck'&&tracker.kinds.includes('other:shipwreck')));
