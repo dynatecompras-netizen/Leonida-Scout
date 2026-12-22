@@ -362,7 +362,9 @@ function goalSummaryRow(label,foundCount,target,total,note=''){
  const fmt=n=>Number(n||0).toLocaleString('pt-BR'),pct=target>0?Math.min(100,Math.round(foundCount/target*100)):0;
  const targetText=typeof target==='string'?target:fmt(target);
  const totalText=typeof total==='string'?total:fmt(total);
- return `<div class="goal-progress-row"><div class="progress-row-head"><span>${esc(label)}</span><b>${fmt(foundCount)} encontrados</b></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="goal-progress-meta"><span>Meta 100%/platina: <b>${esc(targetText)}</b></span><span>Total para coletar tudo: <b>${esc(totalText)}</b></span></div>${note?`<p class="goal-progress-note">${esc(note)}</p>`:''}</div>`;
+ const remaining=Math.max(0,(Number(target)||0)-(Number(foundCount)||0));
+ const remainingText=remaining===0?'Meta atingida':fmt(remaining);
+ return `<div class="goal-progress-row"><div class="progress-row-head"><span>${esc(label)}</span><b>${fmt(foundCount)} encontrados</b></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="goal-progress-meta"><span>Meta 100%/platina: <b>${esc(targetText)}</b></span><span>Faltam para a meta: <b>${remainingText}</b></span><span>Total para coletar tudo: <b>${esc(totalText)}</b></span></div>${note?`<p class="goal-progress-note">${esc(note)}</p>`:''}</div>`;
 }
 function renderGoalProgressSummary(){
  const rows=[];
